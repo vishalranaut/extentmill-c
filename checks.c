@@ -29,5 +29,13 @@ int main() {
   assert(reserve(&a, CAP) == 0);
   assert(reserve(&a, 1) == -1);
   assert(valid(&a));
+  a.live[1] = true;
+  assert(!valid(&a));
+  init(&a);
+  a.next[0] = -2;
+  assert(!valid(&a));
+  init(&a);
+  a.bins[0] = -2;
+  assert(!valid(&a));
   return 0;
 }

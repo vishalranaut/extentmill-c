@@ -73,8 +73,9 @@ bool valid(const Arena *a) {
   int count = 0;
   for (int b = 0; b < 8; b++) {
     int p = -1;
-    for (int k = a->bins[b]; k >= 0; k = a->next[k]) {
-      if (k >= CAP || marks[k] || a->prev[k] != p || group(a->tag[k]) != b)
+    for (int k = a->bins[b]; k != -1; k = a->next[k]) {
+      if (k < 0 || k >= CAP || marks[k] || a->prev[k] != p ||
+          group(a->tag[k]) != b)
         return false;
       marks[k] = true;
       p = k;
@@ -90,6 +91,10 @@ bool valid(const Arena *a) {
     if (n > CAP - i || a->tag[i + n - 1] != tag || a->live[i] != (tag < 0) ||
         marks[i] != (tag > 0) || (prior && tag > 0))
       return false;
+    // Only an allocated extent's first byte can be a live handle.
+    for (int j = i + 1; j < i + n; j++)
+      if (a->live[j])
+        return false;
     prior = tag > 0;
     if (prior)
       count--;
